@@ -14,10 +14,9 @@ interface Props {
   modifiedTime?: Date;
   tags?: string[];
   noindex?: boolean;
-  wide?: boolean;
 }
 
-const { wide = false, ...head } = Astro.props;
+const head = Astro.props;
 ---
 
 <!doctype html>
@@ -26,7 +25,7 @@ const { wide = false, ...head } = Astro.props;
     <BaseHead {...head} />
   </head>
   <body>
-    <div class:list={["wrap", { wide }]}>
+    <div class="wrap">
       <Header />
       <main>
         <slot />

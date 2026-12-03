@@ -84,13 +84,9 @@ button {
 /* ---------- 레이아웃 ---------- */
 
 .wrap {
-  max-width: 728px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 0 24px;
-}
-
-.wrap.wide {
-  max-width: 1008px;
+  padding: 0 clamp(20px, 4vw, 48px);
 }
 
 .site-header {
@@ -201,7 +197,7 @@ main {
 /* ---------- 페이지 머리말 ---------- */
 
 .hero {
-  padding: 44px 0 36px;
+  padding: clamp(44px, 7vw, 96px) 0 clamp(36px, 5vw, 64px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -209,22 +205,27 @@ main {
 .page-head h1 {
   font-family: var(--serif);
   font-weight: 900;
-  font-size: clamp(28px, 6vw, 34px);
+  font-size: clamp(28px, 4.2vw, 52px);
   line-height: 1.35;
   letter-spacing: -0.02em;
   margin: 0 0 14px;
 }
 
+.page-head h1 {
+  font-size: clamp(28px, 3.4vw, 42px);
+}
+
 .hero p,
 .page-head p {
   color: var(--sub);
+  max-width: 62ch;
   margin: 0 0 16px;
-  font-size: 15px;
+  font-size: clamp(15px, 1.3vw, 17px);
   line-height: 1.8;
 }
 
 .page-head {
-  padding: 36px 0 8px;
+  padding: clamp(36px, 5vw, 64px) 0 8px;
 }
 
 .page-head h1 {
@@ -299,6 +300,30 @@ main {
   margin: 36px 0 10px;
 }
 
+/* 넓은 화면에서는 구역 이름을 왼쪽 단에 두고 내용을 오른쪽 단에 놓습니다. */
+@media (min-width: 880px) {
+  main section:has(> .label) {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    column-gap: 48px;
+    margin-top: 48px;
+  }
+  main section:has(> .label) > * {
+    grid-column: 2;
+  }
+  main section:has(> .label) > .label {
+    grid-column: 1;
+    grid-row: 1 / span 200;
+    align-self: start;
+    position: sticky;
+    top: 24px;
+    margin: 16px 0 0;
+  }
+  main section:has(> .label) > .more {
+    justify-self: start;
+  }
+}
+
 .row {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -331,6 +356,18 @@ a.row:hover .row-title {
   color: var(--sub);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 880px) {
+  .row {
+    padding: 16px 0;
+  }
+  .row-title {
+    font-size: 17px;
+  }
+  .row-desc {
+    font-size: 14px;
+  }
 }
 
 .empty {
@@ -370,8 +407,11 @@ a.row:hover .row-title {
 /* ---------- 글 화면 ---------- */
 
 .post {
-  position: relative;
-  padding: 36px 0 0;
+  padding: clamp(36px, 5vw, 64px) 0 0;
+}
+
+.post > * {
+  max-width: 760px;
 }
 
 .post-meta {
@@ -390,7 +430,7 @@ a.row:hover .row-title {
 .post-title {
   font-family: var(--serif);
   font-weight: 900;
-  font-size: clamp(26px, 5.5vw, 32px);
+  font-size: clamp(26px, 3.4vw, 40px);
   line-height: 1.4;
   letter-spacing: -0.02em;
   margin: 0 0 12px;
@@ -444,17 +484,24 @@ a.row:hover .row-title {
   display: none;
 }
 
-@media (min-width: 1240px) {
+/* 넓은 화면에서는 본문 옆에 목차 단을 둡니다. */
+@media (min-width: 1000px) {
+  .post {
+    display: grid;
+    grid-template-columns: minmax(0, 760px) minmax(180px, 260px);
+    justify-content: space-between;
+    column-gap: 56px;
+  }
+  .post > * {
+    grid-column: 1;
+  }
   .toc-inline {
     display: none;
   }
   .toc-side {
     display: block;
-    position: absolute;
-    top: 36px;
-    bottom: 0;
-    left: calc(100% + 56px);
-    width: 200px;
+    grid-column: 2;
+    grid-row: 1 / span 20;
     font-size: 13px;
   }
   .toc-side .toc {
@@ -694,6 +741,7 @@ html.dark .astro-code span {
 }
 
 .profile p {
+  max-width: 62ch;
   margin: 0 0 12px;
   font-size: 15px;
   line-height: 1.8;
@@ -797,97 +845,6 @@ html.dark .astro-code span {
   background: none;
   color: var(--acc);
   font-weight: 700;
-}
-
-/* ---------- 그래프 ---------- */
-
-.graph {
-  position: relative;
-  height: min(72vh, 640px);
-  min-height: 460px;
-  margin-top: 20px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  overflow: hidden;
-}
-
-.graph svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.graph line {
-  stroke: var(--sub);
-  stroke-opacity: 0.25;
-  stroke-width: 1;
-}
-
-.graph line.active {
-  stroke: var(--acc);
-  stroke-opacity: 0.9;
-}
-
-.graph-node {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  z-index: 1;
-}
-
-.graph-node i {
-  display: block;
-  border-radius: 50%;
-  background: var(--c, var(--sub));
-  transition: transform 0.15s ease;
-}
-
-.graph-node:hover i,
-.graph-node.active i {
-  transform: scale(1.35);
-}
-
-.graph-node span {
-  position: absolute;
-  top: 100%;
-  margin-top: 4px;
-  white-space: nowrap;
-  font-size: 11px;
-  color: var(--sub);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.graph-node.is-category span,
-.graph-node.is-root span,
-.graph-node:hover span,
-.graph-node.active span {
-  opacity: 1;
-}
-
-.graph-node.is-category span,
-.graph-node.is-root span {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.graph-node.is-root {
-  cursor: default;
-}
-
-[data-cat="ai-ml"] { --c: var(--acc); }
-[data-cat="dev"] { --c: #4f7a8c; }
-[data-cat="til"] { --c: #6f8a4e; }
-[data-cat="news"] { --c: #8a6aa6; }
-.graph-node.is-root { --c: var(--ink); }
-
-.graph-detail {
-  min-height: 80px;
 }
 
 @media (prefers-reduced-motion: reduce) {

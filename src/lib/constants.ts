@@ -11,7 +11,6 @@ export const NAV_LINKS = [
   { href: '/projects', label: '프로젝트' },
   { href: '/til', label: 'TIL' },
   { href: '/news', label: '뉴스' },
-  { href: '/graph', label: '그래프' },
   { href: '/about', label: '소개' },
 ] as const;
 

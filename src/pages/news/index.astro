@@ -16,6 +16,7 @@ const news = (await getCollection('news')).sort(
   </header>
 
   <section>
+    <h2 class="label">소식 {news.length}건</h2>
     {news.map((item) => (
       <PostRow
         title={item.data.title}
