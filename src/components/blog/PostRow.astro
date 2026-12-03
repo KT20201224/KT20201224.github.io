@@ -1,0 +1,20 @@
+---
+import FormattedDate from "../common/FormattedDate.astro";
+
+interface Props {
+  title: string;
+  href: string;
+  date: Date;
+  description?: string | null;
+}
+
+const { title, href, date, description } = Astro.props;
+---
+
+<a class="row" href={href}>
+  <span>
+    <span class="row-title">{title}</span>
+    {description && <span class="row-desc">{description}</span>}
+  </span>
+  <span class="row-side"><FormattedDate date={date} /></span>
+</a>

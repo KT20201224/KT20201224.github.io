@@ -1,15 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostCard from '../../components/blog/PostCard.astro';
+import PostRow from '../../components/blog/PostRow.astro';
 import { SITE_TITLE } from '../../lib/constants';
-import { getPublishedPosts, getPostsByTag, getTagsWithCount, getFirstImage, getImageUrl } from '../../lib/utils';
+import { getPublishedPosts, getPostsByTag, getTagsWithCount } from '../../lib/utils';
 
 export async function getStaticPaths() {
-  const allPosts = await getCollection('blog');
-  const publishedPosts = getPublishedPosts(allPosts);
-  const tags = getTagsWithCount(publishedPosts);
-  return tags.map((tag) => ({
+  const publishedPosts = getPublishedPosts(await getCollection('blog'));
+  return getTagsWithCount(publishedPosts).map((tag) => ({
     params: { tag: tag.name },
     props: { tag: tag.name },
   }));
@@ -17,30 +15,23 @@ export async function getStaticPaths() {
 
 interface Props { tag: string; }
 const { tag } = Astro.props;
-const allPosts = await getCollection('blog');
-const publishedPosts = getPublishedPosts(allPosts);
-const posts = getPostsByTag(publishedPosts, tag);
+const posts = getPostsByTag(getPublishedPosts(await getCollection('blog')), tag);
 ---
 
 <BaseLayout title={`#${tag} | ${SITE_TITLE}`} description={`${tag} 태그가 포함된 글 목록`}>
-  <header class="mb-12">
-    <a href="/tags" class="inline-flex items-center gap-1 text-outline hover:text-primary-container transition-colors font-label text-xs uppercase tracking-widest mb-4 no-underline">
-      <span class="material-symbols-outlined text-base">arrow_back</span>
-      모든 태그
-    </a>
-    <h1 class="text-5xl font-extrabold font-headline tracking-tighter text-primary-container">#{tag}</h1>
-    <p class="text-outline font-label text-sm mt-2">{posts.length}개의 글</p>
+  <header class="page-head">
+    <a class="back" href="/tags">← 모든 태그</a>
+    <h1>#{tag}</h1>
   </header>
 
-  <section class="space-y-10">
+  <section>
+    <h2 class="label">글 {posts.length}편</h2>
     {posts.map((post) => (
-      <PostCard
+      <PostRow
         title={post.data.title}
         href={`/blog/${post.id}/`}
         date={post.data.pubDate}
         description={post.data.description}
-        imageUrl={getImageUrl(post.data.heroImage || getFirstImage(post.body))}
-        category={post.data.category}
       />
     ))}
   </section>

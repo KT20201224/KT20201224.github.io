@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getCategoriesWithCount } from "../../lib/utils";
+
+interface Props {
+  posts: CollectionEntry<"blog">[];
+  /** 지금 보고 있는 카테고리의 slug. 전체 목록이면 비워 둡니다. */
+  current?: string;
+}
+
+const { posts, current } = Astro.props;
+const categories = getCategoriesWithCount(posts);
+---
+
+<nav class="filter" aria-label="카테고리">
+  <a href="/blog" aria-current={current ? undefined : "page"}>전체<small>{posts.length}</small></a>
+  {categories.map((cat) => (
+    <a href={`/categories/${cat.slug}`} aria-current={cat.slug === current ? "page" : undefined}>
+      {cat.label}<small>{cat.count}</small>
+    </a>
+  ))}
+  <a href="/tags">태그</a>
+</nav>

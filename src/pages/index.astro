@@ -1,142 +1,50 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PostCard from "../components/blog/PostCard.astro";
-import FormattedDate from "../components/common/FormattedDate.astro";
-import { SITE_TITLE, SITE_DESCRIPTION } from "../lib/constants";
-import {
-  getPublishedPosts,
-  getFirstImage,
-  getImageUrl,
-} from "../lib/utils";
+import PostRow from "../components/blog/PostRow.astro";
+import ProjectRow from "../components/blog/ProjectRow.astro";
+import { SITE_TITLE, SITE_DESCRIPTION, SOCIAL_LINKS } from "../lib/constants";
+import { PROJECTS } from "../lib/projects";
+import { getPublishedPosts } from "../lib/utils";
 
-const allPosts = await getCollection("blog");
-const publishedPosts = getPublishedPosts(allPosts);
-const recentPosts = publishedPosts.slice(0, 5);
-
-const news = (await getCollection("news"))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 3);
-
-const [featured, ...restPosts] = recentPosts;
-const standardPosts = restPosts.slice(0, 3);
+const posts = getPublishedPosts(await getCollection("blog"));
+const recentPosts = posts.slice(0, 5);
+const projects = PROJECTS.slice(0, 3);
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
-  <div class="flex flex-col gap-8">
-    <!-- Hero Section -->
-    <section
-      class="relative w-full h-[400px] rounded-xl overflow-hidden flex items-center justify-start"
-      style="border: 1px solid rgba(84, 68, 51, 0.15);"
-    >
-      <div
-        class="absolute inset-0 bg-cover bg-center"
-        style="background-image: url('/images/etc/wallpaper.JPG'); background-position: 50% 30%;"
-      ></div>
-      <div class="absolute inset-0 bg-gradient-to-r from-surface-container-lowest via-surface-container-lowest/60 to-transparent z-10"></div>
-      <div class="relative z-20 text-left flex flex-col items-start gap-4 px-8 md:px-12 max-w-xl">
-        <span class="font-label text-xs uppercase tracking-[0.3em] text-primary">
-          The Editorial Intelligence
-        </span>
-        <h1 class="font-headline text-4xl md:text-6xl font-black text-on-surface tracking-tighter drop-shadow-2xl">
-          안녕하세요<br /><span class="text-primary-container">Jerry</span>입니다.
-        </h1>
-        <p class="font-body text-base md:text-lg text-on-surface-variant leading-relaxed">
-          {SITE_DESCRIPTION}
-        </p>
-      </div>
+  <section class="hero">
+    <h1>AI와 서버를 공부하며<br />배운 것을 기록합니다.</h1>
+    <p>
+      김경태(Jerry)입니다. LLM 응용과 백엔드 개발을 다루고, 직접 겪은 문제와 해결 과정을 글로 남깁니다.
+    </p>
+    <div class="links">
+      <a href="/about">소개 보기</a>
+      <a href={SOCIAL_LINKS.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href={`mailto:${SOCIAL_LINKS.email}`}>이메일</a>
+    </div>
+  </section>
+
+  {projects.length > 0 && (
+    <section>
+      <h2 class="label">프로젝트</h2>
+      {projects.map((project) => <ProjectRow project={project} />)}
+      {PROJECTS.length > projects.length && (
+        <a class="more" href="/projects">프로젝트 {PROJECTS.length}개 모두 보기 →</a>
+      )}
     </section>
+  )}
 
-      <!-- Search Bar -->
-      <div
-        class="bg-surface-container-low rounded-xl p-2 flex items-center relative group focus-within:shadow-[0_0_15px_rgba(255,159,0,0.1)] transition-all"
-        style="border: 1px solid rgba(84, 68, 51, 0.15);"
-      >
-        <span class="material-symbols-outlined text-on-surface-variant ml-4 mr-2 group-focus-within:text-primary transition-colors">search</span>
-        <input
-          type="text"
-          placeholder="Search the archive..."
-          class="w-full bg-transparent border-none text-on-surface font-body text-base placeholder:text-on-surface-variant/50 focus:ring-0 focus:outline-none"
-        />
-        <div class="mr-2 flex gap-2">
-          <kbd class="hidden md:inline-flex items-center justify-center px-2 py-1 text-xs font-label text-on-surface-variant bg-surface-container-highest rounded-md">⌘K</kbd>
-        </div>
-      </div>
-
-      <!-- Bento Feed -->
-      <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-6">
-        {featured && (
-          <div class="md:col-span-2 2xl:col-span-3">
-            <PostCard
-              title={featured.data.title}
-              href={`/blog/${featured.id}/`}
-              date={featured.data.pubDate}
-              description={featured.data.description}
-              imageUrl={getImageUrl(featured.data.heroImage || getFirstImage(featured.body))}
-              category={featured.data.category}
-              featured={true}
-            />
-          </div>
-        )}
-
-        {standardPosts.map((post) => (
-          <PostCard
-            title={post.data.title}
-            href={`/blog/${post.id}/`}
-            date={post.data.pubDate}
-            description={post.data.description}
-            imageUrl={getImageUrl(post.data.heroImage || getFirstImage(post.body))}
-            category={post.data.category}
-          />
-        ))}
-
-        <!-- News teaser (spans 2 cols) -->
-        {news.length > 0 && (
-          <article class="md:col-span-2 2xl:col-span-3 bg-surface-container-low rounded-xl p-8 relative overflow-hidden flex flex-col lg:flex-row items-start gap-8" style="border: 1px solid rgba(84, 68, 51, 0.15);">
-            <div class="w-full lg:w-1/3 z-10">
-              <div class="font-label text-xs uppercase tracking-[0.3em] text-primary mb-3">Latest Signals</div>
-              <h3 class="font-headline text-xl font-bold text-on-surface mb-2">Tech News</h3>
-              <p class="font-body text-sm text-on-surface-variant mb-6">
-                업계의 최신 소식과 주요 릴리즈를 추적합니다.
-              </p>
-              <a
-                href="/news"
-                class="text-primary font-headline text-sm font-bold uppercase tracking-wide flex items-center gap-2 hover:text-primary-fixed-dim transition-colors no-underline"
-              >
-                View All News
-                <span class="material-symbols-outlined text-sm">open_in_new</span>
-              </a>
-            </div>
-            <div class="w-full lg:w-2/3 flex flex-col gap-3">
-              {news.map((item) => (
-                <a
-                  href={`/news/${item.id}/`}
-                  class="group/item p-4 rounded-lg bg-surface-container-lowest hover:bg-surface-container transition-colors no-underline flex flex-col gap-1"
-                >
-                  <div class="flex items-center gap-2 font-label text-[10px] uppercase tracking-widest text-on-surface-variant">
-                    <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                    <FormattedDate date={item.data.pubDate} />
-                  </div>
-                  <h4 class="font-headline text-sm font-bold text-on-surface group-hover/item:text-primary transition-colors leading-snug">
-                    {item.data.title}
-                  </h4>
-                </a>
-              ))}
-            </div>
-          </article>
-        )}
-      </div>
-
-      <!-- Load More -->
-      <div class="flex justify-center mt-4">
-        <a
-          href="/blog"
-          class="bg-transparent text-primary font-headline text-sm font-bold uppercase tracking-wider px-8 py-3 rounded-lg hover:bg-surface-bright/10 transition-colors flex items-center gap-2 no-underline"
-          style="border: 1px solid #a28d79;"
-        >
-          <span class="material-symbols-outlined text-sm">refresh</span>
-          Load Historical Data
-        </a>
-      </div>
-  </div>
+  <section>
+    <h2 class="label">최근 글</h2>
+    {recentPosts.map((post) => (
+      <PostRow
+        title={post.data.title}
+        href={`/blog/${post.id}/`}
+        date={post.data.pubDate}
+        description={post.data.description}
+      />
+    ))}
+    <a class="more" href="/blog">글 {posts.length}편 모두 보기 →</a>
+  </section>
 </BaseLayout>

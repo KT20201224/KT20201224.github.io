@@ -14,7 +14,7 @@ interface Heading {
 
 interface Props {
   title: string;
-  description?: string;
+  description?: string | null;
   pubDate: Date;
   updatedDate?: Date;
   heroImage?: any;
@@ -45,9 +45,10 @@ const seriesInfo = currentPost && series
   ? getSeriesInfo(getPublishedPosts(allPosts), currentPost)
   : null;
 
-const h2Headings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const readingTime = currentPost?.body ? getReadingTime(currentPost.body) : null;
-const categoryLabel = category ? getCategoryLabel(category) : null;
+// 카테고리 링크는 블로그 글에만 붙입니다. TIL의 category는 다른 분류라 /categories 에 페이지가 없습니다.
+const categoryLabel = currentPost && category ? getCategoryLabel(category) : null;
 ---
 
 <BaseLayout
@@ -59,176 +60,82 @@ const categoryLabel = category ? getCategoryLabel(category) : null;
   modifiedTime={updatedDate}
   tags={tags}
 >
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-
-    <!-- Article Column -->
-    <article class="lg:col-span-8 space-y-10">
-      <!-- Header Block -->
-      <header class="space-y-6">
+  <article class="post">
+    <header>
+      <div class="post-meta">
         {categoryLabel && (
-          <div class="flex items-center gap-3 text-xs font-label uppercase tracking-widest text-primary">
-            <a href="/blog" class="hover:text-primary-fixed-dim transition-colors no-underline">Archive</a>
-            <span class="text-outline-variant/40">•</span>
-            <a href={`/categories/${category}`} class="hover:text-primary-fixed-dim transition-colors no-underline">
-              {categoryLabel}
-            </a>
-          </div>
+          <>
+            <a href={`/categories/${category}`}>{categoryLabel}</a>
+            <span aria-hidden="true">·</span>
+          </>
         )}
-
-        <h1 class="font-headline text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight text-on-surface">
-          {title}
-        </h1>
-
-        {description && (
-          <p class="text-lg md:text-xl text-on-surface-variant leading-relaxed max-w-3xl">
-            {description}
-          </p>
+        <FormattedDate date={pubDate} />
+        {readingTime && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>읽는 데 {readingTime}분</span>
+          </>
         )}
-
-        <!-- Meta Strip -->
-        <div class="flex flex-wrap items-center gap-6 pt-4 text-sm font-label text-on-surface-variant">
-          <div class="flex items-center gap-3">
-            <img
-              src="/images/etc/jerry_profile.jpg"
-              alt="Jerry"
-              class="w-10 h-10 rounded-full object-cover"
-              style="outline: 1px solid rgba(84, 68, 51, 0.3);"
-            />
-            <div>
-              <div class="font-medium text-on-surface">Kyoungtae Kim</div>
-              <div class="text-xs opacity-70">Jerry Blog</div>
-            </div>
-          </div>
-          <div class="h-4 w-px bg-outline-variant/30 hidden sm:block"></div>
-          <div class="flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-base">calendar_today</span>
-            <FormattedDate date={pubDate} />
-          </div>
-          {readingTime && (
-            <div class="flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-base">timer</span>
-              <span class="font-headline tracking-wider">{readingTime}</span> min read
-            </div>
-          )}
-          {updatedDate && (
-            <div class="flex items-center gap-1.5 text-xs italic opacity-70">
-              <span class="material-symbols-outlined text-sm">update</span>
-              updated <FormattedDate date={updatedDate} />
-            </div>
-          )}
-        </div>
-
-        <!-- Tag Chips -->
-        {tags.length > 0 && (
-          <div class="flex flex-wrap gap-2 pt-2">
-            {tags.map((tag) => (
-              <a
-                href={`/tags/${tag}`}
-                class="bg-surface-container-highest hover:bg-primary-container/20 hover:text-primary text-on-surface text-xs font-medium px-2.5 py-1 rounded-sm transition-colors no-underline"
-              >
-                #{tag}
-              </a>
-            ))}
-          </div>
+        {updatedDate && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>고침 <FormattedDate date={updatedDate} /></span>
+          </>
         )}
-      </header>
-
-      <!-- Hero Image -->
-      {heroImage && (
-        <figure class="w-full aspect-[21/9] bg-surface-container-lowest rounded-lg overflow-hidden relative">
-          <div class="absolute inset-0 bg-gradient-to-tr from-surface-container-lowest to-surface-container/50 z-10 mix-blend-overlay pointer-events-none"></div>
-          <Image
-            width={1680}
-            height={720}
-            src={heroImage}
-            alt={title}
-            class="w-full h-full object-cover opacity-90"
-            style="margin: 0; border-radius: 0;"
-          />
-        </figure>
-      )}
-
-      {seriesInfo && <SeriesNav series={seriesInfo} />}
-
-      <!-- Article Body -->
-      <div class="prose max-w-none">
-        <slot />
       </div>
 
-    </article>
+      <h1 class="post-title">{title}</h1>
+      {description && <p class="post-desc">{description}</p>}
 
-    <!-- Right Sidebar -->
-    <aside class="hidden lg:block lg:col-span-4 space-y-6 sticky top-28">
-      {h2Headings.length > 0 && (
-        <div
-          class="bg-surface-variant/60 backdrop-blur-xl rounded-xl p-6"
-          style="outline: 1px solid rgba(84, 68, 51, 0.15);"
-        >
-          <h4 class="font-headline text-sm uppercase tracking-widest text-on-surface font-bold mb-4 flex items-center gap-2">
-            <span class="material-symbols-outlined text-primary text-lg">format_list_bulleted</span>
-            Contents
-          </h4>
-          <nav class="space-y-3 text-sm font-body">
-            {h2Headings.map((h) => (
-              <a
-                href={`#${h.slug}`}
-                class={`toc-link block text-on-surface-variant hover:text-on-surface transition-colors no-underline ${h.depth === 3 ? 'pl-4 text-xs border-l border-outline-variant/20' : ''}`}
-                data-slug={h.slug}
-              >
-                {h.text}
-              </a>
-            ))}
-          </nav>
+      {tags.length > 0 && (
+        <div class="tags">
+          {tags.map((tag) => <a href={`/tags/${tag}/`}>#{tag}</a>)}
         </div>
       )}
 
-      <!-- Meta Card -->
-      <div
-        class="bg-surface-container-low rounded-xl p-6"
-        style="border: 1px solid rgba(84, 68, 51, 0.15);"
-      >
-        <h4 class="font-headline text-sm uppercase tracking-widest text-on-surface-variant font-bold mb-4 flex items-center gap-2">
-          <span class="material-symbols-outlined text-primary text-lg">info</span>
-          Metadata
-        </h4>
-        <dl class="space-y-3 text-sm">
-          {categoryLabel && (
-            <div class="flex justify-between items-center">
-              <dt class="font-label text-on-surface-variant">Category</dt>
-              <dd class="font-headline font-bold text-on-surface">{categoryLabel}</dd>
-            </div>
-          )}
-          <div class="flex justify-between items-center">
-            <dt class="font-label text-on-surface-variant">Published</dt>
-            <dd class="font-headline font-bold text-on-surface"><FormattedDate date={pubDate} /></dd>
-          </div>
-          {readingTime && (
-            <div class="flex justify-between items-center">
-              <dt class="font-label text-on-surface-variant">Reading</dt>
-              <dd class="font-headline font-bold text-primary">{readingTime} min</dd>
-            </div>
-          )}
-        </dl>
-      </div>
-    </aside>
+      {heroImage && <Image class="post-hero" width={1360} height={680} src={heroImage} alt="" />}
+    </header>
 
-  </div>
+    {seriesInfo && <SeriesNav series={seriesInfo} />}
+
+    {tocHeadings.length > 0 && (
+      <details class="toc-inline">
+        <summary>목차</summary>
+        <nav class="toc" aria-label="목차">
+          {tocHeadings.map((h) => (
+            <a href={`#${h.slug}`} class={`depth-${h.depth}`}>{h.text}</a>
+          ))}
+        </nav>
+      </details>
+    )}
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    {tocHeadings.length > 0 && (
+      <aside class="toc-side">
+        <nav class="toc" aria-label="목차">
+          {tocHeadings.map((h) => (
+            <a href={`#${h.slug}`} class={`depth-${h.depth}`} data-toc={h.slug}>{h.text}</a>
+          ))}
+        </nav>
+      </aside>
+    )}
+  </article>
 
   <!-- Mermaid diagram renderer: lazy-loads mermaid only when code blocks exist -->
   <script is:inline>
     (async function () {
-      const blocks = document.querySelectorAll('pre > code.language-mermaid');
+      const blocks = document.querySelectorAll('pre > code.language-mermaid, pre[data-language="mermaid"] > code');
       if (blocks.length === 0) return;
 
       const mermaid = (await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')).default;
       const isDark = document.documentElement.classList.contains('dark');
       mermaid.initialize({
         startOnLoad: false,
-        theme: isDark ? 'dark' : 'default',
+        theme: isDark ? 'dark' : 'neutral',
         securityLevel: 'loose',
-        themeVariables: isDark
-          ? { primaryColor: '#ff9f00', primaryTextColor: '#e5e2e1', lineColor: '#a28d79' }
-          : { primaryColor: '#ff9f00', primaryTextColor: '#1f1b13', lineColor: '#847568' },
       });
 
       for (let i = 0; i < blocks.length; i++) {
@@ -238,7 +145,7 @@ const categoryLabel = category ? getCategoryLabel(category) : null;
         try {
           const { svg } = await mermaid.render(id, code);
           const wrapper = document.createElement('div');
-          wrapper.className = 'my-6 flex justify-center overflow-x-auto';
+          wrapper.className = 'mermaid-figure';
           wrapper.innerHTML = svg;
           const pre = block.closest('pre');
           (pre || block).replaceWith(wrapper);
@@ -249,33 +156,21 @@ const categoryLabel = category ? getCategoryLabel(category) : null;
     })();
   </script>
 
-  {h2Headings.length > 0 && (
+  {tocHeadings.length > 0 && (
     <script is:inline>
-      const tocLinks = document.querySelectorAll('.toc-link');
-      const headings = Array.from(document.querySelectorAll('h2[id], h3[id]'));
-
-      function setActive(slug) {
-        tocLinks.forEach((link) => {
-          if (link.dataset.slug === slug) {
-            link.style.color = '#ff9f00';
-            link.style.fontWeight = '600';
-          } else {
-            link.style.color = '';
-            link.style.fontWeight = '';
-          }
-        });
-      }
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) setActive(entry.target.id);
-          });
-        },
-        { rootMargin: '-20% 0px -70% 0px' }
-      );
-
-      headings.forEach((h) => observer.observe(h));
+      (function () {
+        const links = document.querySelectorAll('[data-toc]');
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              links.forEach((link) => link.classList.toggle('active', link.dataset.toc === entry.target.id));
+            });
+          },
+          { rootMargin: '-20% 0px -70% 0px' }
+        );
+        document.querySelectorAll('.prose h2[id], .prose h3[id]').forEach((h) => observer.observe(h));
+      })();
     </script>
   )}
 </BaseLayout>

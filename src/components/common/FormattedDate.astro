@@ -4,14 +4,10 @@ interface Props {
 }
 
 const { date } = Astro.props;
+
+// 글의 날짜는 UTC 자정으로 읽히므로 UTC 기준으로 적어야 하루가 밀리지 않습니다.
+const pad = (n: number) => String(n).padStart(2, '0');
+const text = `${date.getUTCFullYear()}.${pad(date.getUTCMonth() + 1)}.${pad(date.getUTCDate())}`;
 ---
 
-<time datetime={date.toISOString()}>
-	{
-		date.toLocaleDateString('en-us', {
-			year: 'numeric',
-			month: 'short',
-			day: 'numeric',
-		})
-	}
-</time>
+<time datetime={date.toISOString()}>{text}</time>

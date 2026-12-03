@@ -45,10 +45,9 @@ const {
 />
 <meta name="generator" content={Astro.generator} />
 
-<!-- Google Fonts: Editorial Intelligence Design System -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
 
 <!-- KaTeX styles for math rendering -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
@@ -64,91 +63,6 @@ const {
     } catch (e) {}
   })();
 </script>
-
-<!-- Tailwind CSS with Editorial Intelligence Design System -->
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries" is:inline></script>
-<script is:inline>
-  const c = (name) => `rgb(var(--color-${name}) / <alpha-value>)`;
-  tailwind.config = {
-    darkMode: "class",
-    theme: {
-      extend: {
-        colors: {
-          "surface": c("surface"),
-          "surface-dim": c("surface-dim"),
-          "surface-bright": c("surface-bright"),
-          "surface-container-lowest": c("surface-container-lowest"),
-          "surface-container-low": c("surface-container-low"),
-          "surface-container": c("surface-container"),
-          "surface-container-high": c("surface-container-high"),
-          "surface-container-highest": c("surface-container-highest"),
-          "surface-variant": c("surface-variant"),
-          "surface-tint": c("surface-tint"),
-          "background": c("background"),
-          "on-background": c("on-background"),
-          "on-surface": c("on-surface"),
-          "on-surface-variant": c("on-surface-variant"),
-          "inverse-surface": c("inverse-surface"),
-          "inverse-on-surface": c("inverse-on-surface"),
-          "outline": c("outline"),
-          "outline-variant": c("outline-variant"),
-          "primary": c("primary"),
-          "primary-container": c("primary-container"),
-          "primary-fixed": c("primary-fixed"),
-          "primary-fixed-dim": c("primary-fixed-dim"),
-          "on-primary": c("on-primary"),
-          "on-primary-container": c("on-primary-container"),
-          "on-primary-fixed": c("on-primary-fixed"),
-          "on-primary-fixed-variant": c("on-primary-fixed-variant"),
-          "inverse-primary": c("inverse-primary"),
-          "secondary": c("secondary"),
-          "secondary-container": c("secondary-container"),
-          "secondary-fixed": c("secondary-fixed"),
-          "secondary-fixed-dim": c("secondary-fixed-dim"),
-          "on-secondary": c("on-secondary"),
-          "on-secondary-container": c("on-secondary-container"),
-          "on-secondary-fixed": c("on-secondary-fixed"),
-          "on-secondary-fixed-variant": c("on-secondary-fixed-variant"),
-          "tertiary": c("tertiary"),
-          "tertiary-container": c("tertiary-container"),
-          "tertiary-fixed": c("tertiary-fixed"),
-          "tertiary-fixed-dim": c("tertiary-fixed-dim"),
-          "on-tertiary": c("on-tertiary"),
-          "on-tertiary-container": c("on-tertiary-container"),
-          "on-tertiary-fixed": c("on-tertiary-fixed"),
-          "on-tertiary-fixed-variant": c("on-tertiary-fixed-variant"),
-          "error": c("error"),
-          "error-container": c("error-container"),
-          "on-error": c("on-error"),
-          "on-error-container": c("on-error-container")
-        },
-        fontFamily: {
-          "headline": ["Space Grotesk", "sans-serif"],
-          "body": ["Inter", "sans-serif"],
-          "label": ["Inter", "sans-serif"],
-          "mono": ["Space Grotesk", "ui-monospace", "monospace"],
-          "prose": ["Inter", "sans-serif"]
-        },
-        borderRadius: {
-          "DEFAULT": "0.125rem",
-          "lg": "0.25rem",
-          "xl": "0.5rem",
-          "full": "0.75rem"
-        },
-      },
-    },
-  };
-</script>
-
-<!-- Material Symbols style -->
-<style is:inline>
-  .material-symbols-outlined {
-    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-    display: inline-block;
-    vertical-align: middle;
-    line-height: 1;
-  }
-</style>
 
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />

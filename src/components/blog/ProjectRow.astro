@@ -1,0 +1,25 @@
+---
+import type { Project } from "../../lib/projects";
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const Tag = project.href ? "a" : "div";
+const detail = [project.role, project.tech.join(", ")].filter(Boolean).join(" · ");
+---
+
+<Tag
+  class="row"
+  href={project.href}
+  target={project.href ? "_blank" : undefined}
+  rel={project.href ? "noopener noreferrer" : undefined}
+>
+  <span>
+    <span class="row-title">{project.title}</span>
+    <span class="row-desc">{project.description}</span>
+    {detail && <span class="row-desc">{detail}</span>}
+  </span>
+  <span class="row-side">{project.period}</span>
+</Tag>

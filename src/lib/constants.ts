@@ -1,17 +1,18 @@
 // Site Configuration
 export const SITE_TITLE = 'Jerry Blog';
-export const SITE_DESCRIPTION = 'Welcome to my website!';
+export const SITE_DESCRIPTION = 'AI와 서버를 공부하며 배운 것을 기록합니다.';
 export const SITE_URL = 'https://KT20201224.github.io';
 export const SITE_AUTHOR = 'Kyoungtea Kim';
 export const SITE_LOCALE = 'ko-KR';
 
 // Navigation Links
 export const NAV_LINKS = [
-  { href: '/', label: 'Home' },
-  { href: '/blog', label: 'Posts' },
-  { href: '/graph', label: 'Graph' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/about', label: 'About' },
+  { href: '/blog', label: '글' },
+  { href: '/projects', label: '프로젝트' },
+  { href: '/til', label: 'TIL' },
+  { href: '/news', label: '뉴스' },
+  { href: '/graph', label: '그래프' },
+  { href: '/about', label: '소개' },
 ] as const;
 
 // Categories

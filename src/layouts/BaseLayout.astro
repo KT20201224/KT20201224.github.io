@@ -3,8 +3,6 @@ import type { ImageMetadata } from "astro";
 import BaseHead from "../components/common/BaseHead.astro";
 import Header from "../components/layout/Header.astro";
 import Footer from "../components/layout/Footer.astro";
-import SidebarLeft from "../components/layout/SidebarLeft.astro";
-import MobileBottomNav from "../components/layout/MobileBottomNav.astro";
 import Search from "../components/ui/Search.astro";
 
 interface Props {
@@ -16,37 +14,25 @@ interface Props {
   modifiedTime?: Date;
   tags?: string[];
   noindex?: boolean;
+  wide?: boolean;
 }
 
-const { title, description, image, type, publishedTime, modifiedTime, tags, noindex } = Astro.props;
+const { wide = false, ...head } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="ko">
   <head>
-    <BaseHead
-      title={title}
-      description={description}
-      image={image}
-      type={type}
-      publishedTime={publishedTime}
-      modifiedTime={modifiedTime}
-      tags={tags}
-      noindex={noindex}
-    />
+    <BaseHead {...head} />
   </head>
-  <body class="font-body selection:bg-primary-container selection:text-on-primary">
-    <div class="flex flex-col min-h-screen w-full">
+  <body>
+    <div class:list={["wrap", { wide }]}>
       <Header />
-      <div class="flex flex-1 w-full">
-        <SidebarLeft />
-        <main class="flex-1 min-w-0 px-6 md:px-10 lg:px-16 py-8 pb-24 md:pb-8">
-          <slot />
-        </main>
-      </div>
-      <MobileBottomNav />
+      <main>
+        <slot />
+      </main>
+      <Footer />
     </div>
-    <Footer />
     <Search />
   </body>
 </html>
