@@ -1,0 +1,120 @@
+# Pages CMS (https://app.pagescms.org) 설정.
+#
+# 웹에서 쓴 글은 각 컬렉션의 web/ 하위 폴더에만 저장한다. Obsidian 동기화는
+# src/content/{blog,news,til}/ 바로 아래의 .md 와 public/images/blog/ 바로 아래의
+# 파일 가운데 Obsidian에 없는 것을 지우므로, 같은 폴더에 두면 다음 동기화 때 사라진다.
+
+media:
+  input: public/images/web
+  output: /images/web
+  categories: [image]
+  rename: safe
+
+content:
+  - name: blog
+    label: 글
+    type: collection
+    path: src/content/blog/web
+    filename:
+      template: '{primary}.md'
+      field: create
+    view:
+      fields: [title, pubDate, category, draft]
+      primary: title
+      sort: [pubDate, title]
+      search: [title, tags]
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - name: title
+        label: 제목
+        type: string
+        required: true
+      - name: description
+        label: 한 줄 설명
+        type: string
+      - name: pubDate
+        label: 발행일
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: category
+        label: 카테고리
+        type: select
+        required: true
+        default: ai-ml
+        options:
+          values:
+            - { value: ai-ml, label: AI/ML }
+            - { value: dev, label: DEV }
+            - { value: etc, label: ETC }
+      - name: tags
+        label: 태그
+        type: string
+        list: true
+      - name: draft
+        label: 초안 (켜면 사이트에 나오지 않음)
+        type: boolean
+        default: false
+      - name: body
+        label: 본문
+        type: rich-text
+
+  - name: til
+    label: TIL
+    type: collection
+    path: src/content/til/web
+    filename:
+      template: '{primary}.md'
+      field: create
+    view:
+      fields: [title, pubDate, category]
+      primary: title
+      sort: [pubDate, title]
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - name: title
+        label: 제목
+        type: string
+        required: true
+      - name: description
+        label: 한 줄 설명
+        type: string
+      - name: pubDate
+        label: 날짜
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: category
+        label: 분류
+        type: select
+        required: true
+        default: etc
+        options:
+          values:
+            - { value: algorithm, label: 알고리즘 }
+            - { value: cs, label: CS }
+            - { value: os, label: 운영체제 }
+            - { value: network, label: 네트워크 }
+            - { value: database, label: 데이터베이스 }
+            - { value: etc, label: 기타 }
+      - name: tags
+        label: 태그
+        type: string
+        list: true
+      - name: draft
+        label: 초안 (켜면 사이트에 나오지 않음)
+        type: boolean
+        default: false
+      - name: body
+        label: 본문
+        type: rich-text
+
+settings:
+  content:
+    merge: true
